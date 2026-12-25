@@ -84,6 +84,7 @@ public struct ParallaxScrollView<Header: View, MiniBar: View, Content: View>: Vi
                 .coordinateSpace(.named(parallaxScrollSpace))
                 .scrollDisabled(debugOffset != nil)
                 .ignoresSafeArea(edges: .top)
+                .hidesSystemTopEdgeEffect()
 
                 bar(state: state)
                     .frame(width: proxy.size.width, height: state.collapsedHeight)
@@ -111,7 +112,8 @@ public struct ParallaxScrollView<Header: View, MiniBar: View, Content: View>: Vi
                     .blur(radius: state.blurRadius, opaque: true)
                     .overlay {
                         Color.black
-                            .opacity(state.dimOpacity)
+                            // Fades with the content, so no grey sheet is left behind the mini bar.
+                            .opacity(state.dimOpacity * state.contentOpacity)
                             .allowsHitTesting(false)
                     }
                     .frame(width: width, height: frameHeight)
@@ -201,5 +203,18 @@ public struct ParallaxMiniTitle: View {
             .offset(y: state.miniTitleOffset)
             .accessibilityAddTraits(.isHeader)
             .accessibilityHidden(state.miniTitleOpacity < 0.5)
+    }
+}
+
+private extension View {
+    /// The mini bar draws its own background, so the system's scroll edge effect (iOS 26 and later) would put a
+    /// second strip over the top of the header.
+    @ViewBuilder
+    func hidesSystemTopEdgeEffect() -> some View {
+        if #available(iOS 26.0, macOS 26.0, tvOS 26.0, watchOS 26.0, visionOS 26.0, *) {
+            scrollEdgeEffectHidden(true, for: .top)
+        } else {
+            self
+        }
     }
 }
