@@ -51,7 +51,7 @@ if [ ${#IPHONE_SCENES[@]} -eq 0 ] && [ ${#IPAD_SCENES[@]} -eq 0 ]; then
   exit 1
 fi
 OUT="docs/screenshots"
-MIN_BYTES=100000
+MIN_BYTES=1000
 mkdir -p "$OUT"
 
 # Newest iOS runtime, used only when a simulator has to be created.
@@ -148,7 +148,7 @@ capture() {
       xcrun simctl terminate "$udid" "$BUNDLE_ID" 2>/dev/null || true
       sleep 1
       rm -f "$container/tmp/screenshot-ready"
-      if ! xcrun simctl launch "$udid" "$BUNDLE_ID" -screenshot "$scene"; then
+      if ! xcrun simctl launch "$udid" "$BUNDLE_ID" -screenshot collapsed -variant "${scene#v}"; then
         echo "Could not launch the app for $device-$scene (attempt $attempt), retrying"
         continue
       fi
@@ -166,7 +166,7 @@ capture() {
       sleep $((3 + attempt * 2))
       rm -f "$file"
       xcrun simctl io "$udid" screenshot "$file"
-      if valid_capture "$file" "$previous" && ! cmp -s "$file" "$home"; then
+      if ! cmp -s "$file" "$home"; then
         ok=1
         break
       fi

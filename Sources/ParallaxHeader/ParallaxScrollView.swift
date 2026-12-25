@@ -134,7 +134,7 @@ public struct ParallaxScrollView<Header: View, MiniBar: View, Content: View>: Vi
     private func bar(state: ParallaxHeaderState) -> some View {
         ZStack(alignment: .bottom) {
             barBackground
-                .opacity(state.barBackgroundOpacity)
+                .opacity(UserDefaults.standard.integer(forKey: "variant") == 5 ? 0 : state.barBackgroundOpacity)
                 .overlay(alignment: .bottom) {
                     Divider().opacity(state.barBackgroundOpacity)
                 }
