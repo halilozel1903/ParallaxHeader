@@ -108,14 +108,15 @@ public struct ParallaxScrollView<Header: View, MiniBar: View, Content: View>: Vi
                 header(state)
                     .frame(width: width, height: frameHeight)
                     .offset(y: geometry.contentOffset(forOffset: offset))
-                    .opacity(state.contentOpacity)
-                    .blur(radius: state.blurRadius, opaque: true)
                     .overlay {
                         Color.black
-                            // Fades with the content, so no grey sheet is left behind the mini bar.
-                            .opacity(state.dimOpacity * state.contentOpacity)
+                            .opacity(state.dimOpacity)
                             .allowsHitTesting(false)
                     }
+                    // Flattened first: on iOS 27 an opaque blur of separate layers comes out solid black.
+                    .compositingGroup()
+                    .blur(radius: state.blurRadius, opaque: true)
+                    .opacity(state.contentOpacity)
                     .frame(width: width, height: frameHeight)
                     .clipped()
                     .contentShape(Rectangle())
